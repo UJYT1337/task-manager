@@ -1,0 +1,25 @@
+{% extends 'base.html' %}
+{% block title %}{{ t('report.title') }} — {{ t('app_name') }}{% endblock %}
+
+{% block content %}
+<a href="{{ back_url }}" class="btn btn-secondary back-btn back-btn--top">← {{ t('report.back') }}</a>
+
+<section class="panel">
+    <h1>{{ t('report.title') }}</h1>
+    <p><strong>{{ t('report.on_user') }}:</strong> {{ reported[1] }}</p>
+    {% if group_id %}
+    <p class="hint">{{ t('report.group_hint') }}</p>
+    {% endif %}
+
+    <form method="POST" class="task-form">
+        {% include '_csrf_field.html' %}
+        {% if group_id %}
+        <input type="hidden" name="group_id" value="{{ group_id }}">
+        {% endif %}
+        <label for="reason">{{ t('report.reason') }}</label>
+        <textarea id="reason" name="reason" rows="5" required minlength="10"
+            placeholder="{{ t('report.reason_ph') }}"></textarea>
+        <button type="submit" class="btn btn-danger">{{ t('report.submit') }}</button>
+    </form>
+</section>
+{% endblock %}

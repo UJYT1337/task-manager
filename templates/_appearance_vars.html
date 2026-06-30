@@ -1,0 +1,10 @@
+<style>
+:root,
+[data-theme="{{ theme | default('dark') }}"] {
+    --accent: {{ accent_color | default('#2267e7') }};
+    --accent-hover: {{ accent_hover | default('#1a56d4') }};
+    --accent-soft: {{ accent_soft | default('rgba(34, 103, 231, 0.28)') }};
+    --link: {{ link_color | default('#2267e7') }};
+    --link-soft: {{ link_soft | default('#8ab4ff') }};
+}
+</style>

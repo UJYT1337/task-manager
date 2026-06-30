@@ -1,0 +1,17 @@
+{% extends 'auth_base.html' %}
+{% block title %}{{ t('banned.title') }} — {{ t('app_name') }}{% endblock %}
+
+{% block auth_content %}
+<h1 class="auth-title banned-title">{{ t('banned.title') }}</h1>
+<p class="auth-subtitle banned-message">{{ t('banned.message') }}</p>
+
+<div class="banned-contact">
+    <a href="{{ telegram_url }}" class="btn btn-primary btn-block" target="_blank" rel="noopener noreferrer">
+        {{ t('banned.contact', telegram=telegram) }}
+    </a>
+</div>
+
+<p class="auth-footer">
+    <a href="{{ url_for('login') }}">{{ t('banned.back_login') }}</a>
+</p>
+{% endblock %}

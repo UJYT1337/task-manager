@@ -1,0 +1,30 @@
+<div class="task-search-wrap">
+    <button type="button" class="search-toggle{% if q %} search-toggle--active{% endif %}"
+        aria-expanded="{{ 'true' if q or status != 'all' else 'false' }}"
+        aria-controls="task-search-form"
+        aria-label="{{ t('tasks.search_ph') }}"
+        title="{{ t('tasks.search_ph') }}">
+        <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="6.5"/>
+            <line x1="16.2" y1="16.2" x2="20.5" y2="20.5"/>
+        </svg>
+    </button>
+    <form method="GET" class="task-search-form{% if not q and status == 'all' %} hidden{% endif %}" id="task-search-form">
+        <input type="search" name="q" value="{{ q or '' }}" placeholder="{{ t('tasks.search_ph') }}" class="task-search-input" autocomplete="off">
+        <select name="status" class="task-search-select" aria-label="{{ t('tasks.filter') }}">
+            <option value="all" {% if status == 'all' %}selected{% endif %}>{{ t('tasks.filter.all') }}</option>
+            <option value="active" {% if status == 'active' %}selected{% endif %}>{{ t('tasks.filter.active') }}</option>
+            <option value="done" {% if status == 'done' %}selected{% endif %}>{{ t('tasks.filter.done') }}</option>
+            <option value="overdue" {% if status == 'overdue' %}selected{% endif %}>{{ t('tasks.filter.overdue') }}</option>
+        </select>
+        <select name="sort" class="task-search-select" aria-label="{{ t('tasks.sort') }}">
+            <option value="deadline" {% if sort == 'deadline' %}selected{% endif %}>{{ t('tasks.sort.deadline') }}</option>
+            <option value="priority" {% if sort == 'priority' %}selected{% endif %}>{{ t('tasks.sort.priority') }}</option>
+            <option value="title" {% if sort == 'title' %}selected{% endif %}>{{ t('tasks.sort.title') }}</option>
+            <option value="created" {% if sort == 'created' %}selected{% endif %}>{{ t('tasks.sort.created') }}</option>
+        </select>
+        {% if q or status != 'all' %}
+        <a href="{{ request.path }}" class="search-clear" title="{{ t('tasks.search_clear') }}">×</a>
+        {% endif %}
+    </form>
+</div>

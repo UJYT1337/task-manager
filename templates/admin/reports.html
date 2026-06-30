@@ -1,0 +1,58 @@
+{% extends 'base.html' %}
+{% block title %}{{ t('admin.reports') }} — {{ t('admin.title') }}{% endblock %}
+
+{% block content %}
+<h1>{{ t('admin.reports') }}</h1>
+{% include 'admin/_nav.html' %}
+
+<div class="admin-filters">
+    <a href="{{ url_for('admin_reports', status='all') }}" class="btn btn-small{% if status_filter == 'all' %} btn-primary{% else %} btn-secondary{% endif %}">{{ t('admin.filter_all') }}</a>
+    <a href="{{ url_for('admin_reports', status='pending') }}" class="btn btn-small{% if status_filter == 'pending' %} btn-primary{% else %} btn-secondary{% endif %}">{{ t('admin.filter_pending') }}</a>
+    <a href="{{ url_for('admin_reports', status='reviewed') }}" class="btn btn-small{% if status_filter == 'reviewed' %} btn-primary{% else %} btn-secondary{% endif %}">{{ t('admin.filter_reviewed') }}</a>
+    <a href="{{ url_for('admin_reports', status='dismissed') }}" class="btn btn-small{% if status_filter == 'dismissed' %} btn-primary{% else %} btn-secondary{% endif %}">{{ t('admin.filter_dismissed') }}</a>
+</div>
+
+<section class="panel panel-wide">
+    {% if reports %}
+    <div class="admin-reports">
+        {% for r in reports %}
+        <article class="admin-report-card" id="report-{{ r[0] }}">
+            <header class="admin-report-header">
+                <div>
+                    <strong>{{ t('admin.report_on') }}:</strong> {{ r[8] }}
+                    <span class="hint">· {{ t('admin.report_from') }} {{ r[7] }}</span>
+                </div>
+                <span class="admin-status admin-status--{{ r[2] }}">
+                    {% if r[2] == 'pending' %}{{ t('admin.status_pending') }}
+                    {% elif r[2] == 'reviewed' %}{{ t('admin.status_reviewed') }}
+                    {% else %}{{ t('admin.status_dismissed') }}{% endif %}
+                </span>
+            </header>
+            <p class="admin-report-meta">{{ t('admin.report_date') }}: {{ r[3] }}</p>
+            {% if r[4] %}
+            <p class="admin-report-meta">{{ t('report.group_hint') }} #{{ r[4] }}</p>
+            {% endif %}
+            <p class="admin-report-reason">{{ r[1] }}</p>
+            {% if r[5] %}
+            <p class="hint">{{ r[5] }}</p>
+            {% endif %}
+            {% if r[2] == 'pending' %}
+            <form method="POST" class="admin-report-form">
+                {% include '_csrf_field.html' %}
+                <input type="hidden" name="report_id" value="{{ r[0] }}">
+                <textarea name="admin_note" rows="2" placeholder="{{ t('admin.report_note_ph') }}"></textarea>
+                <div class="admin-report-actions">
+                    <button type="submit" name="action" value="review" class="btn btn-primary btn-small">{{ t('admin.report_review') }}</button>
+                    <button type="submit" name="action" value="dismiss" class="btn btn-secondary btn-small">{{ t('admin.report_dismiss') }}</button>
+                    <button type="submit" name="action" value="ban_user" class="btn btn-danger btn-small" data-confirm="{{ t('admin.ban') }} {{ r[8] }}?" data-confirm-danger>{{ t('admin.ban') }}</button>
+                </div>
+            </form>
+            {% endif %}
+        </article>
+        {% endfor %}
+    </div>
+    {% else %}
+    <p class="empty-state">{{ t('admin.empty_reports') }}</p>
+    {% endif %}
+</section>
+{% endblock %}

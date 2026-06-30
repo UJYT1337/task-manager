@@ -1,0 +1,25 @@
+{% extends 'base.html' %}
+{% block title %}{{ t('notes.edit') }} — {{ t('app_name') }}{% endblock %}
+
+{% block content %}
+<header class="page-header">
+    <h1>{{ t('notes.edit') }}</h1>
+</header>
+
+<section class="panel">
+    <form method="POST" class="task-form task-form-card">
+        {% include '_csrf_field.html' %}
+        <div class="form-row">
+            <input type="text" name="title" class="input-grow" value="{{ note[1] }}" required>
+        </div>
+        <div class="form-row">
+            <textarea name="content" class="input-grow task-description-input" rows="6">{{ note[2] or '' }}</textarea>
+        </div>
+        <div class="form-row">
+            <button type="submit" class="btn btn-primary">{{ t('tasks.save') }}</button>
+        </div>
+    </form>
+</section>
+
+<a href="{{ url_for('notes_page') }}" class="btn btn-secondary back-btn">← {{ t('notes.title') }}</a>
+{% endblock %}

@@ -1,0 +1,8 @@
+<nav class="admin-nav">
+    <a href="{{ url_for('admin_dashboard') }}" class="{% if request.endpoint == 'admin_dashboard' %}nav-active{% endif %}">{{ t('admin.dashboard') }}</a>
+    <a href="{{ url_for('admin_users') }}" class="{% if request.endpoint == 'admin_users' %}nav-active{% endif %}">{{ t('admin.users') }}</a>
+    <a href="{{ url_for('admin_reports') }}" class="{% if request.endpoint == 'admin_reports' %}nav-active{% endif %}">
+        {{ t('admin.reports') }}
+        {% if admin_pending_reports %}<span class="badge">{{ admin_pending_reports }}</span>{% endif %}
+    </a>
+</nav>

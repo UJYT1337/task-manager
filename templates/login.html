@@ -1,0 +1,30 @@
+{% extends 'auth_base.html' %}
+{% block title %}{{ t('auth.sign_in') }} — {{ t('app_name') }}{% endblock %}
+
+{% block auth_content %}
+<h1 class="auth-title">{{ t('auth.sign_in') }}</h1>
+<p class="auth-subtitle">{{ t('auth.sign_in_sub') }}</p>
+
+<form class="auth-form" method="POST" action="{{ url_for('login') }}">
+    {% include '_csrf_field.html' %}
+    {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
+    <label class="field">
+        <span class="field-label">{{ t('auth.login') }}</span>
+        <input type="text" name="login" class="input-field" placeholder="{{ t('auth.login') }}" required autofocus>
+    </label>
+    <label class="field">
+        <span class="field-label">{{ t('auth.password') }}</span>
+        <input type="password" name="password" class="input-field" placeholder="{{ t('auth.password') }}">
+    </label>
+    {% include '_flashes_auth.html' %}
+    <button type="submit" class="btn btn-primary btn-block">{{ t('auth.submit_sign_in') }}</button>
+</form>
+
+<p class="auth-footer">
+    {{ t('auth.no_account') }}
+    <a href="{{ url_for('register') }}">{{ t('auth.create_one') }}</a>
+</p>
+<p class="auth-footer">
+    <a href="{{ url_for('forgot_password') }}">{{ t('auth.forgot') }} {{ t('auth.forgot_link') }}</a>
+</p>
+{% endblock %}

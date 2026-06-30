@@ -1,0 +1,23 @@
+<div class="lang-dropdown{% if lang_form %} lang-dropdown--form{% endif %}">
+    <button type="button" class="lang-dropdown-toggle" aria-expanded="false" aria-haspopup="listbox">
+        <span class="lang-dropdown-current">{{ languages[current_lang] }}</span>
+        <svg class="lang-dropdown-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <polyline points="6 9 12 15 18 9"/>
+        </svg>
+    </button>
+    <ul class="lang-dropdown-menu hidden" role="listbox" aria-label="{{ t('lang.label') }}">
+        {% for code, name in languages.items() %}
+        <li role="presentation">
+            <button type="button" role="option"
+                class="lang-dropdown-option{% if current_lang == code %} is-active{% endif %}"
+                data-lang="{{ code }}"
+                aria-selected="{{ 'true' if current_lang == code else 'false' }}">
+                {{ name }}
+            </button>
+        </li>
+        {% endfor %}
+    </ul>
+    {% if lang_form %}
+    <input type="hidden" name="language" value="{{ current_lang }}" class="lang-dropdown-value">
+    {% endif %}
+</div>

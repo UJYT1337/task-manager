@@ -1,0 +1,37 @@
+{% extends 'base.html' %}
+{% block title %}{{ t('tasks.edit') }} — {{ t('app_name') }}{% endblock %}
+
+{% block content %}
+<header class="page-header">
+    <h1>{{ t('tasks.edit') }}</h1>
+</header>
+
+<section class="panel">
+    <form method="POST" class="task-form task-form-card">
+        {% include '_csrf_field.html' %}
+        <div class="form-row">
+            <input type="text" name="title" class="input-grow" value="{{ task.title }}" required>
+        </div>
+        <div class="form-row">
+            <textarea name="description" class="input-grow task-description-input" rows="3"
+                placeholder="{{ t('tasks.description_ph') }}">{{ task.description or '' }}</textarea>
+        </div>
+        <div class="form-row form-row-meta">
+            {% set deadline_value = task.deadline[:16] if task.deadline and task.deadline|length >= 16 else (task.deadline[:10] + 'T00:00' if task.deadline and task.deadline|length >= 10 else '') %}
+            {% include '_deadline_picker.html' %}
+            <select name="priority">
+                <option value="low" {% if task.priority == 'low' %}selected{% endif %}>{{ t('priority.low') }}</option>
+                <option value="normal" {% if task.priority == 'normal' %}selected{% endif %}>{{ t('priority.normal') }}</option>
+                <option value="high" {% if task.priority == 'high' %}selected{% endif %}>{{ t('priority.high') }}</option>
+            </select>
+            {% set selected_remind = task.remind_minutes %}
+            {% include '_remind_select.html' %}
+            <button type="submit" class="btn btn-primary">{{ t('tasks.save') }}</button>
+        </div>
+    </form>
+</section>
+
+<a href="{{ url_for('group', group_id=group_id) if group_id else url_for('home') }}" class="btn btn-secondary back-btn">← {% if group_id %}{{ t('group.back') }}{% else %}{{ t('nav.tasks') }}{% endif %}</a>
+
+{% include '_task_history.html' %}
+{% endblock %}

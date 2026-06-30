@@ -1,0 +1,44 @@
+{% extends 'base.html' %}
+{% block title %}{{ t('notes.title') }} — {{ t('app_name') }}{% endblock %}
+
+{% block content %}
+<header class="page-header">
+    <h1>{{ t('notes.title') }}</h1>
+</header>
+
+<section class="panel">
+    <h2>{{ t('notes.new') }}</h2>
+    <form method="POST" class="task-form task-form-card">
+        {% include '_csrf_field.html' %}
+        <div class="form-row">
+            <input type="text" name="title" class="input-grow" placeholder="{{ t('notes.title_ph') }}" required>
+        </div>
+        <div class="form-row">
+            <textarea name="content" class="input-grow task-description-input" rows="3"
+                placeholder="{{ t('notes.content_ph') }}"></textarea>
+        </div>
+        <div class="form-row">
+            <button type="submit" class="btn btn-primary">{{ t('notes.add') }}</button>
+        </div>
+    </form>
+</section>
+
+<ul class="note-list">
+    {% for note in notes %}
+    <li class="note-item panel">
+        <div class="note-main">
+            <h3 class="note-title">{{ note.title }}</h3>
+            {% if note.content %}<p class="note-content">{{ note.content }}</p>{% endif %}
+            {% if note.updated_label %}<span class="note-meta">{{ note.updated_label }}</span>{% endif %}
+        </div>
+        <div class="task-actions note-actions">
+            <a href="{{ url_for('edit_note', note_id=note.id) }}" class="btn-link">{{ t('tasks.edit') }}</a>
+            <a href="{{ url_for('delete_note_route', note_id=note.id) }}" class="btn-link danger confirm-delete"
+                data-confirm="{{ t('notes.delete_confirm') }}">{{ t('notes.delete') }}</a>
+        </div>
+    </li>
+    {% else %}
+    <li class="empty-state">{{ t('notes.empty') }}</li>
+    {% endfor %}
+</ul>
+{% endblock %}

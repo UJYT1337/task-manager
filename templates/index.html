@@ -1,0 +1,46 @@
+{% extends 'base.html' %}
+{% block title %}{{ t('tasks.title') }} — {{ t('app_name') }}{% endblock %}
+
+{% block content %}
+<header class="page-header page-header-row">
+    <h1>{{ t('tasks.title') }}</h1>
+    {% include '_task_search.html' %}
+</header>
+
+<section class="panel">
+    <form method="POST" class="task-form task-form-card">
+        {% include '_csrf_field.html' %}
+        <div class="form-row">
+            <input type="text" name="title" class="input-grow" placeholder="{{ t('tasks.new') }}" required>
+        </div>
+        <div class="form-row">
+            <textarea name="description" class="input-grow task-description-input" rows="2"
+                placeholder="{{ t('tasks.description_ph') }}"></textarea>
+        </div>
+        <div class="form-row form-row-meta">
+            {% include '_deadline_picker.html' %}
+            <select name="priority">
+                <option value="low">{{ t('priority.low') }}</option>
+                <option value="normal" selected>{{ t('priority.normal') }}</option>
+                <option value="high">{{ t('priority.high') }}</option>
+            </select>
+            {% include '_remind_select.html' %}
+            <button type="submit" class="btn btn-primary">{{ t('tasks.add') }}</button>
+        </div>
+    </form>
+</section>
+
+<ul class="task-list">
+    {% for task in tasks %}
+    {% set edit_url = url_for('edit_task', task_id=task.id) %}
+    {% set complete_url = url_for('complete', task_id=task.id) %}
+    {% set delete_url = url_for('delete', task_id=task.id) %}
+    {% include '_task_item.html' %}
+    {% else %}
+    <li class="empty-state">
+        {{ t('tasks.empty') }}
+        <br><span class="empty-hint">{{ t('tasks.empty_hint') }}</span>
+    </li>
+    {% endfor %}
+</ul>
+{% endblock %}

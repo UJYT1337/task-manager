@@ -1,0 +1,134 @@
+{% extends 'base.html' %}
+
+
+
+{% block title %}{{ t('notifications.title') }} — {{ t('app_name') }}{% endblock %}
+
+
+
+{% block content %}
+
+<header class="page-header page-header-row">
+
+    <h1>{{ t('notifications.title') }}</h1>
+
+    {% if notifications %}
+
+    <form method="POST" action="{{ url_for('notifications_read_all') }}" class="inline-form">
+
+        {% include '_csrf_field.html' %}
+
+        <button type="submit" class="btn btn-secondary">{{ t('notifications.read_all') }}</button>
+
+    </form>
+
+    {% endif %}
+
+</header>
+
+
+
+<ul class="notification-list">
+
+    {% for n in notifications %}
+
+    <li class="notification-item {% if not n[5] %}unread{% endif %}">
+
+        <div class="notification-icon notification-icon--{{ n[2] }}" aria-hidden="true">
+
+            {% if n[2] in ('chat_message', 'chat_mention') %}
+
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+
+                <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+
+            </svg>
+
+            {% elif n[2] == 'group_invite' %}
+
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+
+                <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/>
+
+                <circle cx="9" cy="7" r="4"/>
+
+                <line x1="19" y1="8" x2="19" y2="14"/>
+
+                <line x1="22" y1="11" x2="16" y2="11"/>
+
+            </svg>
+
+            {% else %}
+
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+
+                <path d="M18 8a6 6 0 10-12 0c0 7-3 9-3 9h18s-3-2-3-9"/>
+
+                <path d="M13.73 21a2 2 0 01-3.46 0"/>
+
+            </svg>
+
+            {% endif %}
+
+        </div>
+
+        <div class="notification-body">
+
+            <p>{{ format_notification(n) }}</p>
+
+            <time class="notification-time">{{ n[6] }}</time>
+
+        </div>
+
+        <div class="notification-actions">
+
+            {% if n[2] == 'group_invite' and n[7] %}
+
+            <form method="POST" action="{{ url_for('invite_accept', invite_id=n[7]) }}" class="inline-form">
+
+                {% include '_csrf_field.html' %}
+
+                <button type="submit" class="btn-small primary">{{ t('notifications.accept') }}</button>
+
+            </form>
+
+            <form method="POST" action="{{ url_for('invite_decline', invite_id=n[7]) }}" class="inline-form">
+
+                {% include '_csrf_field.html' %}
+
+                <button type="submit" class="btn-small danger">{{ t('notifications.decline') }}</button>
+
+            </form>
+
+            {% elif n[4] %}
+
+            <a href="{{ n[4] }}" class="btn-small">{{ t('notifications.open') }}</a>
+
+            {% endif %}
+
+            {% if not n[5] %}
+
+            <form method="POST" action="{{ url_for('notification_read', notification_id=n[0]) }}" class="inline-form">
+
+                {% include '_csrf_field.html' %}
+
+                <button type="submit" class="btn-small muted">{{ t('notifications.mark_read') }}</button>
+
+            </form>
+
+            {% endif %}
+
+        </div>
+
+    </li>
+
+    {% else %}
+
+    <li class="empty-state">{{ t('notifications.empty') }}</li>
+
+    {% endfor %}
+
+</ul>
+
+{% endblock %}
+

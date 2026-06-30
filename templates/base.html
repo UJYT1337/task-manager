@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="{{ current_lang }}" data-theme="{{ theme | default('dark') }}" data-bg="{{ bg_id | default('default') }}">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#141820">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
+    <title>{% block title %}{{ t('app_name') }}{% endblock %}</title>
+    <link rel="icon" href="{{ url_for('static', filename='images/favicon.svg') }}" type="image/svg+xml">
+    {% include '_theme_head.html' %}
+    <link rel="stylesheet" href="{{ url_for('static', filename='index.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    {% block extra_head %}{% endblock %}
+    <script src="{{ url_for('static', filename='js/csrf.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/theme.js') }}" defer></script>
+    <script src="{{ url_for('static', filename='js/language.js') }}" defer></script>
+    <script src="{{ url_for('static', filename='js/confirm.js') }}" defer></script>
+    <script src="{{ url_for('static', filename='js/task_search.js') }}" defer></script>
+    <script src="{{ url_for('static', filename='js/datetime_picker.js') }}" defer></script>
+    <script src="{{ url_for('static', filename='js/scroll_restore.js') }}" defer></script>
+    <script src="{{ url_for('static', filename='js/mobile.js') }}" defer></script>
+</head>
+<body data-confirm-delete="{{ t('tasks.delete_confirm') }}"
+    data-confirm-cancel="{{ t('confirm.cancel') }}"
+    data-confirm-ok="{{ t('confirm.ok') }}"
+    data-confirm-delete-btn="{{ t('confirm.delete') }}">
+    {% include '_confirm_modal.html' %}
+    {% include '_background.html' %}
+
+    <div class="layout">
+        <div class="sidebar-backdrop" id="sidebar-backdrop" aria-hidden="true"></div>
+
+        <header class="mobile-topbar">
+            <button type="button" class="mobile-menu-btn" id="mobile-menu-btn"
+                aria-label="{{ t('nav.menu') }}" aria-expanded="false" aria-controls="sidebar">
+                <span class="mobile-menu-icon" aria-hidden="true"></span>
+            </button>
+            <span class="mobile-topbar-title">{{ t('app_name') }}</span>
+            <a href="{{ url_for('groups') }}" class="mobile-topbar-action mobile-topbar-chat{% if request.endpoint in ('groups', 'group') %} is-active{% endif %}"
+                aria-label="{{ t('chat.title') }}">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                    <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+                </svg>
+                {% if unread_chat_count %}<span class="mobile-topbar-badge mobile-topbar-badge--chat">{{ unread_chat_count }}</span>{% endif %}
+            </a>
+            <a href="{{ url_for('notifications_page') }}" class="mobile-topbar-action{% if request.endpoint == 'notifications_page' %} is-active{% endif %}"
+                aria-label="{{ t('nav.notifications') }}">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                    <path d="M18 8a6 6 0 10-12 0c0 7-3 9-3 9h18s-3-2-3-9"/>
+                    <path d="M13.73 21a2 2 0 01-3.46 0"/>
+                </svg>
+                {% if unread_count %}<span class="mobile-topbar-badge">{{ unread_count }}</span>{% endif %}
+            </a>
+        </header>
+
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-brand">
+                {% include '_app_logo.html' %}
+                <h2>{{ t('app_name') }}</h2>
+            </div>
+            {% if current_login %}
+            <p class="sidebar-user">
+                {% if current_avatar_url %}
+                <img src="{{ current_avatar_url }}" alt="" class="sidebar-avatar">
+                {% else %}
+                <span class="sidebar-avatar sidebar-avatar--placeholder">{{ current_login[:1]|upper }}</span>
+                {% endif %}
+                <span class="sidebar-user-name">{{ current_login }}</span>
+            </p>
+            {% endif %}
+            <nav class="sidebar-nav">
+                <a href="{{ url_for('home') }}" class="{% if request.endpoint == 'home' %}nav-active{% endif %}">{{ t('nav.tasks') }}</a>
+                <a href="{{ url_for('calendar_page') }}" class="{% if request.endpoint == 'calendar_page' %}nav-active{% endif %}">{{ t('nav.calendar') }}</a>
+                <a href="{{ url_for('notes_page') }}" class="{% if request.endpoint in ('notes_page', 'edit_note') %}nav-active{% endif %}">{{ t('nav.notes') }}</a>
+                <a href="{{ url_for('pomodoro_page') }}" class="{% if request.endpoint == 'pomodoro_page' %}nav-active{% endif %}">{{ t('nav.pomodoro') }}</a>
+                <a href="{{ url_for('groups') }}" class="nav-groups {% if request.endpoint in ('groups', 'group') %}nav-active{% endif %}">
+                    {{ t('nav.groups') }}
+                    {% if unread_chat_count %}<span class="badge badge--chat" title="{{ t('chat.title') }}">{{ unread_chat_count }}</span>{% endif %}
+                </a>
+                <a href="{{ url_for('notifications_page') }}" class="nav-notifications {% if request.endpoint == 'notifications_page' %}nav-active{% endif %}">
+                    {{ t('nav.notifications') }}
+                    {% if unread_count %}<span class="badge">{{ unread_count }}</span>{% endif %}
+                </a>
+                <a href="{{ url_for('profile') }}" class="{% if request.endpoint == 'profile' %}nav-active{% endif %}">{{ t('nav.profile') }}</a>
+                <a href="{{ url_for('settings') }}" class="{% if request.endpoint == 'settings' %}nav-active{% endif %}">{{ t('nav.settings') }}</a>
+                {% if can_view_visit_log %}
+                <a href="{{ url_for('visits_page') }}" class="{% if request.endpoint == 'visits_page' %}nav-active{% endif %}">{{ t('nav.visits') }}</a>
+                {% endif %}
+                {% if is_admin %}
+                <a href="{{ url_for('admin_dashboard') }}" class="nav-admin {% if request.endpoint and request.endpoint.startswith('admin_') %}nav-active{% endif %}">
+                    {{ t('nav.admin') }}
+                    {% if admin_pending_reports %}<span class="badge badge--warn">{{ admin_pending_reports }}</span>{% endif %}
+                </a>
+                {% endif %}
+            </nav>
+            <div class="sidebar-controls">
+                <div class="lang-switcher">
+                    <span class="lang-switcher-label">{{ t('lang.label') }}</span>
+                    {% include '_language_switcher.html' %}
+                </div>
+                <div class="sidebar-theme">
+                    {% include '_theme_toggle.html' %}
+                </div>
+            </div>
+            <form method="POST" action="{{ url_for('logout') }}" class="logout-form">
+                {% include '_csrf_field.html' %}
+                <button type="submit" class="nav-logout">{{ t('nav.logout') }}</button>
+            </form>
+        </aside>
+
+        <main class="main">
+            {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+            <div class="flash-messages">
+                {% for category, message in messages %}
+                <div class="flash flash-{{ category }}">{{ message }}</div>
+                {% endfor %}
+            </div>
+            {% endif %}
+            {% endwith %}
+
+            {% block content %}{% endblock %}
+        </main>
+    </div>
+    {% block page_scripts %}{% endblock %}
+</body>
+</html>

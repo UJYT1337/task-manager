@@ -1,0 +1,6 @@
+<div class="img1" data-bg="{{ bg_id | default('default') }}"
+    {% if bg_gradient %}style="background: {{ bg_gradient }};"{% endif %}>
+    {% if bg_image_url %}
+    <img src="{{ bg_image_url }}" alt="">
+    {% endif %}
+</div>

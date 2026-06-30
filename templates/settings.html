@@ -1,0 +1,173 @@
+{% extends 'base.html' %}
+{% block title %}{{ t('settings.title') }} — {{ t('app_name') }}{% endblock %}
+
+{% block content %}
+<header class="page-header">
+    <h1>{{ t('settings.title') }}</h1>
+</header>
+
+<section class="panel settings-panel">
+    <h2>{{ t('settings.language') }}</h2>
+    <p class="hint">{{ t('settings.language_hint') }}</p>
+    <form method="POST" class="settings-lang-form">
+        {% include '_csrf_field.html' %}
+        <input type="hidden" name="action" value="language">
+        {% set lang_form = true %}
+        {% include '_language_switcher.html' %}
+    </form>
+</section>
+
+<section class="panel settings-panel settings-panel-wide">
+    <h2>{{ t('settings.appearance') }}</h2>
+    <p class="hint">{{ t('settings.appearance_hint') }}</p>
+
+    <form method="POST" class="appearance-form" id="appearance-form">
+        {% include '_csrf_field.html' %}
+        <input type="hidden" name="action" value="appearance">
+
+        <h3 class="settings-subtitle">{{ t('settings.presets') }}</h3>
+        <div class="preset-grid">
+            {% for pid, preset in style_presets.items() %}
+            <label class="preset-card">
+                <input type="radio" name="style_preset" value="{{ pid }}"
+                    data-theme="{{ preset.theme }}"
+                    {% if matched_style_preset == pid %}checked{% endif %}>
+                <span class="preset-card-inner preset-{{ pid }}">
+                    <strong>{{ t('preset.' + pid) }}</strong>
+                    <small>{{ t('settings.theme_dark') if preset.theme == 'dark' else t('settings.theme_light') }}</small>
+                </span>
+            </label>
+            {% endfor %}
+            <label class="preset-card">
+                <input type="radio" name="style_preset" value=""
+                    {% if not matched_style_preset %}checked{% endif %}>
+                <span class="preset-card-inner preset-custom">
+                    <strong>{{ t('settings.custom') }}</strong>
+                    <small>{{ t('settings.custom_hint') }}</small>
+                </span>
+            </label>
+        </div>
+
+        <h3 class="settings-subtitle">{{ t('settings.theme') }}</h3>
+        <div class="theme-picker-form">
+            <label class="theme-option">
+                <input type="radio" name="theme" value="dark"
+                    {% if current_appearance.theme == 'dark' %}checked{% endif %}>
+                <span class="theme-option-box theme-preview-dark">{{ t('settings.theme_dark') }}</span>
+            </label>
+            <label class="theme-option">
+                <input type="radio" name="theme" value="light"
+                    {% if current_appearance.theme == 'light' %}checked{% endif %}>
+                <span class="theme-option-box theme-preview-light">{{ t('settings.theme_light') }}</span>
+            </label>
+        </div>
+
+        <h3 class="settings-subtitle">{{ t('settings.accent') }}</h3>
+        <div class="accent-picker">
+            {% for key, color in accent_presets.items() %}
+            <label class="accent-swatch" title="{{ key }}">
+                <input type="radio" name="accent_preset_pick" value="{{ color }}"
+                    {% if current_appearance.accent_color|lower == color|lower %}checked{% endif %}>
+                <span class="accent-swatch-color" data-color="{{ color }}"></span>
+            </label>
+            {% endfor %}
+            <label class="accent-custom">
+                <span>{{ t('settings.accent_custom') }}:</span>
+                <input type="color" name="accent_color" id="accent-color-input"
+                    value="{{ current_appearance.accent_color }}">
+            </label>
+        </div>
+
+        <h3 class="settings-subtitle">{{ t('settings.background') }}</h3>
+        <div class="bg-picker">
+            {% for bid, bp in background_presets.items() %}
+            <label class="bg-option">
+                <input type="radio" name="background" value="{{ bid }}"
+                    {% if current_appearance.background == bid %}checked{% endif %}>
+                <span class="bg-option-preview bg-preview-{{ bid }}">
+                    {{ t('bg.' + bid) }}
+                </span>
+            </label>
+            {% endfor %}
+            <label class="bg-option">
+                <input type="radio" name="background" value="custom"
+                    {% if current_appearance.background == 'custom' %}checked{% endif %}>
+                <span class="bg-option-preview bg-preview-custom">{{ t('settings.bg_custom') }}</span>
+            </label>
+        </div>
+
+        <button type="submit" class="btn btn-primary settings-save-btn">{{ t('settings.save_appearance') }}</button>
+    </form>
+
+    <form method="POST" enctype="multipart/form-data" class="upload-bg-form">
+        {% include '_csrf_field.html' %}
+        <input type="hidden" name="action" value="upload_background">
+        <p class="hint upload-bg-hint">{{ t('settings.upload_bg_hint') }}</p>
+        <div class="file-upload-row">
+            <div class="file-upload">
+                <input type="file" id="bg-file-input" name="background_file"
+                    class="file-upload-input" accept="image/png,image/jpeg,image/webp">
+                <label for="bg-file-input" class="file-upload-trigger">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <rect x="3" y="3" width="18" height="18" rx="2"/>
+                        <circle cx="8.5" cy="8.5" r="1.5"/>
+                        <path d="M21 15l-5-5L5 21"/>
+                    </svg>
+                    <span>{{ t('settings.choose_file') }}</span>
+                </label>
+                <span class="file-upload-name" data-empty="{{ t('settings.no_file') }}">{{ t('settings.no_file') }}</span>
+            </div>
+            <button type="submit" class="btn btn-primary file-upload-submit">{{ t('settings.upload_bg') }}</button>
+        </div>
+    </form>
+</section>
+{% endblock %}
+
+{% block extra_head %}
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    document.querySelectorAll('.accent-swatch-color[data-color]').forEach(function (el) {
+        el.style.backgroundColor = el.dataset.color;
+    });
+
+    var form = document.getElementById('appearance-form');
+    if (form) {
+        var colorInput = document.getElementById('accent-color-input');
+        var swatches = form.querySelectorAll('input[name="accent_preset_pick"]');
+        swatches.forEach(function (s) {
+            s.addEventListener('change', function () {
+                if (s.checked) colorInput.value = s.value;
+            });
+        });
+        if (colorInput) {
+            colorInput.addEventListener('input', function () {
+                swatches.forEach(function (s) { s.checked = false; });
+                var customPreset = form.querySelector('input[name="style_preset"][value=""]');
+                if (customPreset) customPreset.checked = true;
+            });
+        }
+        form.querySelectorAll('input[name="theme"], input[name="background"], #accent-color-input')
+            .forEach(function (el) {
+                el.addEventListener('change', function () {
+                    var customPreset = form.querySelector('input[name="style_preset"][value=""]');
+                    if (customPreset) customPreset.checked = true;
+                });
+            });
+    }
+
+    var bgFileInput = document.getElementById('bg-file-input');
+    var bgFileName = document.querySelector('.file-upload-name');
+    if (bgFileInput && bgFileName) {
+        bgFileInput.addEventListener('change', function () {
+            if (this.files && this.files[0]) {
+                bgFileName.textContent = this.files[0].name;
+                bgFileName.classList.add('has-file');
+            } else {
+                bgFileName.textContent = bgFileName.dataset.empty;
+                bgFileName.classList.remove('has-file');
+            }
+        });
+    }
+});
+</script>
+{% endblock %}

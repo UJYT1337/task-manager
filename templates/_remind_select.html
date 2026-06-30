@@ -1,0 +1,8 @@
+<select name="remind_minutes" class="remind-select" title="{{ t('remind.title') }}">
+    {% for value, label in remind_choices %}
+    <option value="{{ value }}"
+        {% if selected_remind is defined %}
+            {% if selected_remind and selected_remind|string == value %}selected{% elif not selected_remind and value == '' %}selected{% endif %}
+        {% endif %}>{{ label }}</option>
+    {% endfor %}
+</select>

@@ -1,0 +1,39 @@
+<li class="task-item {% if task.done %}task-item--done{% endif %}{% if task.deadline and task.deadline < now and not task.done %} overdue{% endif %}">
+    <span class="priority-dot priority-{{ task.priority }}"></span>
+    <div class="task-main">
+        <span class="task-title {% if task.done %}done{% endif %}">{{ task.title }}</span>
+        {% if task.description %}
+        <p class="task-description">{{ task.description }}</p>
+        {% endif %}
+        <div class="task-meta">
+            {% if task.creator_login and show_creator|default(false) %}
+            <span class="task-meta-item">{{ t('tasks.created_by') }}: {{ task.creator_login }}</span>
+            {% endif %}
+            {% if task.done and task.completer_login %}
+            <span class="task-meta-item">{{ t('tasks.completed_by') }}: {{ task.completer_login }}</span>
+            {% endif %}
+            {% if task.deadline %}<span class="deadline">{{ task.deadline }}</span>{% endif %}
+            {% if task.remind_minutes %}<span class="remind-tag">{{ remind_labels.get(task.remind_minutes, '') }}</span>{% endif %}
+            {% if task.deadline and task.deadline < now and not task.done %}
+            <span class="overdue-label">{{ t('tasks.overdue') }}</span>
+            {% endif %}
+        </div>
+    </div>
+    {% if task.done %}
+    <span class="status-badge status-done">{{ t('tasks.done') }}</span>
+    {% endif %}
+    <span class="task-actions">
+        {% if edit_url and not task.done %}
+        <a href="{{ edit_url }}" class="btn-link">{{ t('tasks.edit') }}</a>
+        {% endif %}
+        {% if complete_url and not task.done %}
+        <form method="POST" action="{{ complete_url }}" class="task-action-form">
+            {% include '_csrf_field.html' %}
+            <button type="submit" class="btn-link">{{ t('tasks.complete') }}</button>
+        </form>
+        {% endif %}
+        {% if delete_url %}
+        <a href="{{ delete_url }}" class="btn-link danger confirm-delete">{{ t('tasks.delete') }}</a>
+        {% endif %}
+    </span>
+</li>

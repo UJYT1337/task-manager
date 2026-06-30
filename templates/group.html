@@ -1,0 +1,230 @@
+{% extends 'base.html' %}
+{% block title %}{{ group[1] }} — {{ t('app_name') }}{% endblock %}
+
+{% block content %}
+<a href="{{ url_for('groups') }}" class="btn btn-secondary back-btn back-btn--top">← {{ t('group.back') }}</a>
+
+<div class="group-header">
+    <div class="group-header-row">
+        <div class="group-header-title">
+            <h1>{{ group[1] }}</h1>
+            <span class="role-tag">{{ t('role.yours') }}: {{ role_labels.get(role, role) }}</span>
+        </div>
+        {% if can_manage %}
+        <form method="POST" class="group-delete-form">
+            {% include '_csrf_field.html' %}
+            <input type="hidden" name="action" value="delete_group">
+            <button type="submit" class="btn btn-danger"
+                data-confirm="{{ t('group.delete_confirm', name=group[1]) }}"
+                data-confirm-danger>{{ t('group.delete') }}</button>
+        </form>
+        {% endif %}
+    </div>
+</div>
+
+<div class="group-grid">
+    <section class="panel">
+        <h2>{{ t('group.members') }}</h2>
+        <ul class="member-list">
+            {% for m in members %}
+            <li class="member-item">
+                <div class="member-item-main">
+                    <span class="member-login">{{ m[1] }}</span>
+                    <span class="role-tag small">{{ role_labels.get(m[2], m[2]) }}</span>
+                </div>
+                {% if m[0] != session.user_id %}
+                <div class="member-menu-wrap">
+                    <button type="button" class="member-menu-btn" aria-label="{{ t('group.member_actions') }}" aria-haspopup="true">⋯</button>
+                    <div class="member-menu" role="menu" hidden>
+                        <a href="{{ url_for('report_user', user_id=m[0], group_id=group[0]) }}"
+                            class="member-menu-item member-menu-item--danger" role="menuitem">{{ t('report.action') }}</a>
+                        {% if is_admin %}
+                        <form method="POST" class="member-menu-form">
+                            {% include '_csrf_field.html' %}
+                            {% if m[3] %}
+                            <input type="hidden" name="action" value="unban_user">
+                            <input type="hidden" name="member_id" value="{{ m[0] }}">
+                            <button type="submit" class="member-menu-item" role="menuitem">{{ t('admin.unban') }}</button>
+                            {% else %}
+                            <input type="hidden" name="action" value="ban_user">
+                            <input type="hidden" name="member_id" value="{{ m[0] }}">
+                            <button type="submit" class="member-menu-item member-menu-item--danger" role="menuitem"
+                                data-confirm="{{ t('admin.ban') }} {{ m[1] }}?" data-confirm-danger>{{ t('admin.ban') }}</button>
+                            {% endif %}
+                        </form>
+                        {% endif %}
+                        {% if can_manage and m[2] != 'owner' %}
+                        <div class="member-menu-divider" aria-hidden="true"></div>
+                        <form method="POST" class="member-menu-form">
+                            {% include '_csrf_field.html' %}
+                            <input type="hidden" name="action" value="set_role">
+                            <input type="hidden" name="member_id" value="{{ m[0] }}">
+                            <input type="hidden" name="role" value="member">
+                            <button type="submit" class="member-menu-item" role="menuitem"
+                                {% if m[2] == 'member' %}disabled aria-current="true"{% endif %}>{{ t('role.member') }}</button>
+                        </form>
+                        <form method="POST" class="member-menu-form">
+                            {% include '_csrf_field.html' %}
+                            <input type="hidden" name="action" value="set_role">
+                            <input type="hidden" name="member_id" value="{{ m[0] }}">
+                            <input type="hidden" name="role" value="spectator">
+                            <button type="submit" class="member-menu-item" role="menuitem"
+                                {% if m[2] == 'spectator' %}disabled aria-current="true"{% endif %}>{{ t('role.spectator') }}</button>
+                        </form>
+                        <form method="POST" class="member-menu-form">
+                            {% include '_csrf_field.html' %}
+                            <input type="hidden" name="action" value="remove_member">
+                            <input type="hidden" name="member_id" value="{{ m[0] }}">
+                            <button type="submit" class="member-menu-item member-menu-item--danger" role="menuitem"
+                                data-confirm="{{ t('group.remove_member') }}" data-confirm-danger>{{ t('tasks.delete') }}</button>
+                        </form>
+                        {% endif %}
+                    </div>
+                </div>
+                {% endif %}
+            </li>
+            {% endfor %}
+        </ul>
+
+        {% if can_invite %}
+        <h3>{{ t('group.invite_login') }}</h3>
+        <form method="POST" class="task-form compact">
+            {% include '_csrf_field.html' %}
+            <input type="hidden" name="action" value="invite_login">
+            <input type="text" name="login" placeholder="{{ t('group.invite_login_ph') }}" required>
+            <button type="submit" class="btn btn-primary">{{ t('group.send') }}</button>
+        </form>
+
+        <h3>{{ t('group.invite_link') }}</h3>
+        <form method="POST" class="task-form compact">
+            {% include '_csrf_field.html' %}
+            <input type="hidden" name="action" value="invite_link">
+            <button type="submit" class="btn btn-secondary">{% if invite_url %}{{ t('group.refresh_link') }}{% else %}{{ t('group.create_link') }}{% endif %}</button>
+        </form>
+        {% if invite_url %}
+        <div class="invite-link-box">
+            <input type="text" readonly value="{{ invite_url }}" id="invite-url">
+            <button type="button" class="btn-small btn-secondary" id="copy-invite-btn"
+                data-copied="{{ chat_i18n['copied'] }}">{{ t('group.copy') }}</button>
+        </div>
+        <p class="hint">{{ t('group.link_hint') }}</p>
+        {% endif %}
+        {% else %}
+        <p class="hint">{{ t('group.invite_hint') }}</p>
+        {% endif %}
+    </section>
+
+    <section class="panel panel-wide">
+        <div class="section-header-row">
+            <h2>{{ t('group.tasks') }}</h2>
+            {% include '_task_search.html' %}
+        </div>
+
+        {% if can_add %}
+        <form method="POST" class="task-form task-form-card">
+            {% include '_csrf_field.html' %}
+            <input type="hidden" name="action" value="add_task">
+            <div class="form-row">
+                <input type="text" name="title" class="input-grow" placeholder="{{ t('tasks.new') }}" required>
+            </div>
+            <div class="form-row">
+                <textarea name="description" class="input-grow task-description-input" rows="2"
+                    placeholder="{{ t('tasks.description_ph') }}"></textarea>
+            </div>
+            <div class="form-row form-row-meta">
+                {% include '_deadline_picker.html' %}
+                <select name="priority">
+                    <option value="low">{{ t('priority.low') }}</option>
+                    <option value="normal" selected>{{ t('priority.normal') }}</option>
+                    <option value="high">{{ t('priority.high') }}</option>
+                </select>
+                {% include '_remind_select.html' %}
+                <button type="submit" class="btn btn-primary">{{ t('tasks.add') }}</button>
+            </div>
+        </form>
+        {% elif role == 'spectator' %}
+        <p class="hint">{{ t('group.spectator_tasks') }}</p>
+        {% endif %}
+
+        <ul class="task-list" id="group-task-list"
+            data-group-id="{{ group[0] }}"
+            data-rev="{{ tasks_rev }}">
+            {% set group_id = group[0] %}
+            {% include '_group_task_list.html' %}
+        </ul>
+    </section>
+</div>
+
+<section id="group-chat" class="panel group-chat"
+    data-group-id="{{ group[0] }}"
+    data-can-send="{{ '1' if can_chat else '0' }}"
+    data-members='{{ chat_members | tojson }}'
+    data-tasks='{{ chat_tasks | tojson }}'
+    data-i18n='{{ chat_i18n | tojson }}'>
+    <div class="chat-header">
+        <h2>{{ t('chat.title') }}</h2>
+        <div class="chat-header-actions">
+            <button type="button" class="chat-btn-icon" id="chat-toggle-collapse" title="{{ t('chat.collapse') }}">▼</button>
+            <button type="button" class="chat-btn-icon" id="chat-toggle-fullscreen" title="{{ t('chat.fullscreen') }}">⛶</button>
+        </div>
+    </div>
+
+    <div class="chat-body">
+        <div class="chat-messages" id="chat-messages">
+            <p class="chat-loading">{{ t('chat.loading') }}</p>
+        </div>
+
+        {% if can_chat %}
+        <form class="chat-form" id="chat-form" enctype="multipart/form-data">
+            <div class="chat-input-wrap">
+                <div class="chat-form-row">
+                    <input type="text" name="text" id="chat-text" placeholder="{{ t('chat.placeholder') }}" autocomplete="off">
+                    <div class="chat-form-actions">
+                        <button type="button" class="chat-mention-btn" id="chat-mention-btn" title="{{ t('chat.mention') }}">@</button>
+                        <label class="chat-file-label" title="{{ t('chat.attach') }} ({{ t('chat.paste_hint') }})">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>
+                            <input type="file" name="image" id="chat-image" accept="image/png,image/jpeg,image/gif,image/webp">
+                        </label>
+                    </div>
+                    <button type="submit" class="chat-send-btn btn btn-primary">{{ t('chat.send') }}</button>
+                </div>
+
+                <div id="mention-popup" class="mention-popup hidden" role="dialog" aria-label="{{ t('chat.mention_title') }}">
+                    <div class="mention-popup-header">
+                        <span>{{ t('chat.mention_title') }}</span>
+                        <button type="button" class="mention-popup-close" id="mention-popup-close" aria-label="{{ t('chat.close') }}">×</button>
+                    </div>
+                    <input type="search" class="mention-search" id="mention-search" placeholder="{{ t('chat.search') }}" autocomplete="off">
+                    <div class="mention-popup-body">
+                        <div class="mention-section">
+                            <h4 class="mention-section-title">{{ t('chat.members') }}</h4>
+                            <ul class="mention-list" id="mention-users"></ul>
+                        </div>
+                        <div class="mention-section">
+                            <h4 class="mention-section-title">{{ t('chat.tasks_section') }}</h4>
+                            <ul class="mention-list" id="mention-tasks"></ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <span class="chat-file-name" id="chat-file-name"></span>
+        </form>
+        {% else %}
+        <p class="hint chat-readonly">{{ t('chat.readonly') }}</p>
+        {% endif %}
+    </div>
+</section>
+
+<button type="button" class="group-chat-fab" id="group-chat-fab" aria-label="{{ t('chat.open') }}">
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+        <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+    </svg>
+    <span class="group-chat-fab-label">{{ t('chat.open') }}</span>
+</button>
+{% endblock %}
+
+{% block extra_head %}
+<script src="{{ url_for('static', filename='js/group_tasks_poll.js') }}" defer></script>
+<script src="{{ url_for('static', filename='js/group_chat.js') }}" defer></script>
+<script src="{{ url_for('static', filename='js/group_page.js') }}" defer></script>
+{% endblock %}

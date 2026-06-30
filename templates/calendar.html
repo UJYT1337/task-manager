@@ -1,0 +1,119 @@
+{% extends 'base.html' %}
+{% block title %}{{ t('calendar.title') }} — {{ t('app_name') }}{% endblock %}
+
+{% block content %}
+<header class="page-header page-header-row">
+    <h1>{{ t('calendar.title') }}</h1>
+    <div class="calendar-nav">
+        <a href="{{ url_for('calendar_page', year=prev_year, month=prev_month, day=selected_day) if selected_day else url_for('calendar_page', year=prev_year, month=prev_month) }}" class="btn btn-secondary btn-small">‹</a>
+        <span class="calendar-month-label">{{ month_label }} {{ year }}</span>
+        <a href="{{ url_for('calendar_page', year=next_year, month=next_month, day=selected_day) if selected_day else url_for('calendar_page', year=next_year, month=next_month) }}" class="btn btn-secondary btn-small">›</a>
+    </div>
+</header>
+
+<section class="panel calendar-panel">
+    <div class="calendar-weekdays">
+        {% for wd in weekdays %}
+        <span>{{ wd }}</span>
+        {% endfor %}
+    </div>
+    <div class="calendar-grid">
+        {% for i in range(start_offset) %}
+        <span class="calendar-cell calendar-cell--empty"></span>
+        {% endfor %}
+        {% for day in range(1, days_in_month + 1) %}
+        {% set day_key = '%04d-%02d-%02d'|format(year, month, day) %}
+        {% set day_tasks = by_date.get(day_key, []) %}
+        <button type="button"
+            class="calendar-cell calendar-cell--day{% if day_key == today_iso %} calendar-cell--today{% endif %}{% if day_tasks %} calendar-cell--has-tasks{% endif %}{% if selected_day == day %} calendar-cell--selected{% endif %}"
+            data-day="{{ day }}"
+            aria-label="{{ day }} {{ month_label }}"
+            aria-pressed="{{ 'true' if selected_day == day else 'false' }}">
+            <span class="calendar-day-num">{{ day }}</span>
+            {% if day_tasks %}
+            <ul class="calendar-task-dots">
+                {% for task in day_tasks[:3] %}
+                <li class="calendar-task-dot priority-{{ task.priority }}{% if task.done %} done{% endif %}"
+                    title="{{ task.title }}"></li>
+                {% endfor %}
+                {% if day_tasks|length > 3 %}
+                <li class="calendar-more">+{{ day_tasks|length - 3 }}</li>
+                {% endif %}
+            </ul>
+            {% endif %}
+        </button>
+        {% endfor %}
+    </div>
+</section>
+
+<section class="panel calendar-day-panel" id="calendar-day-panel"
+    data-year="{{ year }}"
+    data-month="{{ month }}"
+    data-month-label="{{ month_label }}">
+    {% if selected_day %}
+    <h2 id="calendar-day-heading">{{ t('calendar.day_heading', day=selected_day, month=month_label) }}</h2>
+
+    {% for day in range(1, days_in_month + 1) %}
+    {% set day_key = '%04d-%02d-%02d'|format(year, month, day) %}
+    {% set day_tasks = by_date.get(day_key, []) %}
+    <div class="calendar-day-tasks" data-day="{{ day }}"{% if selected_day != day %} hidden{% endif %}>
+        {% if day_tasks %}
+        <ul class="calendar-task-list">
+            {% for task in day_tasks %}
+            <li class="calendar-task-item{% if task.done %} task-item--done{% endif %}">
+                <span class="priority-dot priority-{{ task.priority }}"></span>
+                {% if task.source == 'group' and task.group_id %}
+                <a href="{{ url_for('group', group_id=task.group_id) }}">{{ task.title }}</a>
+                {% else %}
+                <a href="{{ url_for('edit_task', task_id=task.id) }}">{{ task.title }}</a>
+                {% endif %}
+                <span class="calendar-task-tag">
+                    {% if task.source == 'group' %}{{ task.group_name }}{% else %}{{ t('calendar.personal') }}{% endif %}
+                </span>
+            </li>
+            {% endfor %}
+        </ul>
+        {% else %}
+        <p class="hint calendar-day-empty">{{ t('calendar.no_tasks') }}</p>
+        {% endif %}
+    </div>
+    {% endfor %}
+
+    <div class="calendar-add-wrap" id="calendar-add-wrap">
+        <h3>{{ t('calendar.add_task') }}</h3>
+        <form method="POST" class="task-form task-form-card" id="calendar-add-form">
+            {% include '_csrf_field.html' %}
+            <input type="hidden" name="year" value="{{ year }}">
+            <input type="hidden" name="month" value="{{ month }}">
+            <input type="hidden" name="calendar_day" id="calendar-day-input" value="{{ selected_day }}">
+            <div class="form-row">
+                <input type="text" name="title" class="input-grow" placeholder="{{ t('tasks.new') }}" required>
+            </div>
+            <div class="form-row">
+                <textarea name="description" class="input-grow task-description-input" rows="2"
+                    placeholder="{{ t('tasks.description_ph') }}"></textarea>
+            </div>
+            <div class="form-row form-row-meta">
+                {% set deadline_force_sheet = true %}
+                {% set deadline_value = '%04d-%02d-%02dT12:00'|format(year, month, selected_day) %}
+                {% include '_deadline_picker.html' %}
+                <select name="priority">
+                    <option value="low">{{ t('priority.low') }}</option>
+                    <option value="normal" selected>{{ t('priority.normal') }}</option>
+                    <option value="high">{{ t('priority.high') }}</option>
+                </select>
+                {% include '_remind_select.html' %}
+                <button type="submit" class="btn btn-primary">{{ t('tasks.add') }}</button>
+            </div>
+        </form>
+    </div>
+    {% else %}
+    <h2>{{ t('calendar.pick_day') }}</h2>
+    <p class="hint">{{ t('calendar.pick_day') }}</p>
+    {% endif %}
+</section>
+{% endblock %}
+
+{% block page_scripts %}
+<script src="{{ url_for('static', filename='js/calendar_page.js') }}"></script>
+{% endblock %}

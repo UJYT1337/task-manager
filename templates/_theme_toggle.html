@@ -1,0 +1,5 @@
+<button type="button" class="theme-toggle" aria-pressed="{{ 'true' if theme == 'dark' else 'false' }}" title="{{ t('theme.switch_to_light') if theme == 'dark' else t('theme.switch_to_dark') }}"
+    data-label-dark="{{ t('theme.dark') }}" data-label-light="{{ t('theme.light') }}">
+    <span class="theme-toggle-icon" aria-hidden="true">{{ '☀' if theme == 'dark' else '☾' }}</span>
+    <span class="theme-toggle-label">{{ t('theme.dark') if theme == 'dark' else t('theme.light') }}</span>
+</button>

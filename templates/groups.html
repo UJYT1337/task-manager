@@ -1,0 +1,32 @@
+{% extends 'base.html' %}
+{% block title %}{{ t('groups.title') }} — {{ t('app_name') }}{% endblock %}
+
+{% block content %}
+<header class="page-header">
+    <h1>{{ t('groups.title') }}</h1>
+</header>
+
+<section class="panel">
+    <form method="POST" class="task-form task-form-card">
+        {% include '_csrf_field.html' %}
+        <div class="form-row">
+            <input type="text" name="name" class="input-grow" placeholder="{{ t('groups.new') }}" required>
+            <button type="submit" class="btn btn-primary">{{ t('groups.create') }}</button>
+        </div>
+    </form>
+</section>
+
+<ul class="group-list">
+    {% for group in groups %}
+    <li class="group-card">
+        <div class="group-card-info">
+            <h3 class="group-card-title">{{ group[1] }}</h3>
+            <span class="role-tag">{{ role_labels.get(group[2], group[2]) }}</span>
+        </div>
+        <a href="{{ url_for('group', group_id=group[0]) }}" class="btn btn-primary btn-group-open">{{ t('groups.open') }}</a>
+    </li>
+    {% else %}
+    <li class="empty-state">{{ t('groups.empty') }}</li>
+    {% endfor %}
+</ul>
+{% endblock %}

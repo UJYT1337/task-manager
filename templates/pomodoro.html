@@ -1,0 +1,58 @@
+{% extends 'base.html' %}
+{% block title %}{{ t('pomodoro.title') }} — {{ t('app_name') }}{% endblock %}
+
+{% block content %}
+<div class="pomodoro-page"
+    data-msg-warn="{{ t('pomodoro.warn') }}"
+    data-msg-cycle-work="{{ t('pomodoro.progress_work') }}"
+    data-msg-cycle-break="{{ t('pomodoro.progress_break') }}"
+    data-msg-session-done="{{ t('pomodoro.session_done') }}"
+    data-msg-work-done="{{ t('pomodoro.work_done') }}"
+    data-msg-break-done="{{ t('pomodoro.break_done') }}">
+    <header class="page-header pomodoro-header">
+        <h1>{{ t('pomodoro.title') }}</h1>
+    </header>
+
+    <div class="pomodoro-center">
+        <div class="pomodoro-warning hidden" id="pomodoro-warning" role="alert">
+            <p class="pomodoro-warning-text" id="pomodoro-warning-text"></p>
+        </div>
+
+        <section class="panel pomodoro-panel">
+            <p class="pomodoro-mode-label" id="pomodoro-mode"
+                data-work="{{ t('pomodoro.work') }}" data-break="{{ t('pomodoro.break') }}">{{ t('pomodoro.work') }}</p>
+            <div class="pomodoro-timer" id="pomodoro-display">25:00</div>
+            <p class="pomodoro-cycle-info" id="pomodoro-cycle-info"></p>
+            <p class="hint pomodoro-hint">{{ t('pomodoro.hint') }}</p>
+            <div class="pomodoro-actions">
+                <button type="button" class="btn btn-primary" id="pomodoro-start"
+                    data-start="{{ t('pomodoro.start') }}" data-pause="{{ t('pomodoro.pause') }}">{{ t('pomodoro.start') }}</button>
+                <button type="button" class="btn btn-secondary" id="pomodoro-reset">{{ t('pomodoro.reset') }}</button>
+            </div>
+        </section>
+
+        <section class="panel pomodoro-settings">
+            <h2 class="pomodoro-settings-title">{{ t('pomodoro.settings') }}</h2>
+            <div class="pomodoro-settings-grid">
+                <label class="pomodoro-setting">
+                    <span>{{ t('pomodoro.work_min') }}</span>
+                    <input type="number" id="pomodoro-work-min" min="1" max="120" value="25">
+                </label>
+                <label class="pomodoro-setting">
+                    <span>{{ t('pomodoro.break_min') }}</span>
+                    <input type="number" id="pomodoro-break-min" min="1" max="60" value="5">
+                </label>
+                <label class="pomodoro-setting">
+                    <span>{{ t('pomodoro.cycles') }}</span>
+                    <input type="number" id="pomodoro-cycles" min="1" max="12" value="4">
+                </label>
+            </div>
+            <p class="hint pomodoro-settings-hint">{{ t('pomodoro.settings_hint') }}</p>
+        </section>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_head %}
+<script src="{{ url_for('static', filename='js/pomodoro.js') }}" defer></script>
+{% endblock %}

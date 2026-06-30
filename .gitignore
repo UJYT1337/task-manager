@@ -1,0 +1,39 @@
+# Secrets and local config
+email_config.py
+deploy.config.ps1
+deploy.config.sh
+.env
+
+# Database
+tasks.db
+*.db
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+.venv/
+venv/
+.env.local
+
+# User uploads (keep folder structure)
+static/uploads/chat/*
+!static/uploads/chat/.gitkeep
+static/uploads/backgrounds/*
+!static/uploads/backgrounds/.gitkeep
+static/uploads/avatars/*
+!static/uploads/avatars/.gitkeep
+
+# IDE / editor
+.cursor/
+.vscode/
+*.swp
+*.swo
+
+# OS
+Thumbs.db
+Desktop.ini
+.DS_Store
+
+# Logs
+*.log

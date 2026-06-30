@@ -1,0 +1,12 @@
+{% for task in tasks %}
+{% set edit_url = url_for('edit_group_task', group_id=group_id, task_id=task.id) if can_add and not task.done else none %}
+{% set complete_url = url_for('group_complete', group_id=group_id, task_id=task.id) if can_complete and not task.done else none %}
+{% set delete_url = url_for('group_delete', group_id=group_id, task_id=task.id) if can_delete else none %}
+{% set show_creator = true %}
+{% include '_task_item.html' %}
+{% else %}
+<li class="empty-state">
+    {{ t('group.tasks_empty') }}
+    <br><span class="empty-hint">{{ t('tasks.empty_hint') }}</span>
+</li>
+{% endfor %}

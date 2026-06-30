@@ -1,0 +1,77 @@
+{% extends 'base.html' %}
+{% block title %}{{ t('visits.title') }} — {{ t('app_name') }}{% endblock %}
+
+{% block content %}
+<header class="page-header page-header-row">
+    <h1>{{ t('visits.title') }}</h1>
+</header>
+
+<p class="hint">{{ t('visits.hint') }}</p>
+
+<section class="panel">
+    <h2>{{ t('visits.summary') }}</h2>
+    {% if summary %}
+    <table class="visits-table">
+        <thead>
+            <tr>
+                <th>{{ t('visits.col_login') }}</th>
+                <th>{{ t('visits.col_last') }}</th>
+                <th>{{ t('visits.col_count') }}</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for row in summary %}
+            <tr>
+                <td><strong>{{ row[0] }}</strong></td>
+                <td>{{ row[1].replace('T', ' ')[:16] if row[1] else '—' }}</td>
+                <td>{{ row[2] }}</td>
+                <td>
+                    <a href="{{ url_for('visits_page', login=row[0]) }}" class="btn btn-secondary btn-small">
+                        {{ t('visits.filter') }}
+                    </a>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <p class="hint">{{ t('visits.empty') }}</p>
+    {% endif %}
+</section>
+
+<section class="panel">
+    <h2>{{ t('visits.log') }}{% if login_filter %} — {{ login_filter }}{% endif %}</h2>
+    <form method="GET" class="visits-filter-form">
+        <input type="text" name="login" value="{{ login_filter }}" placeholder="{{ t('visits.login_ph') }}" maxlength="32">
+        <button type="submit" class="btn btn-secondary btn-small">{{ t('visits.filter') }}</button>
+        {% if login_filter %}
+        <a href="{{ url_for('visits_page') }}" class="btn btn-secondary btn-small">{{ t('visits.clear_filter') }}</a>
+        {% endif %}
+    </form>
+    {% if visits %}
+    <table class="visits-table visits-table--log">
+        <thead>
+            <tr>
+                <th>{{ t('visits.col_login') }}</th>
+                <th>{{ t('visits.col_page') }}</th>
+                <th>{{ t('visits.col_action') }}</th>
+                <th>{{ t('visits.col_time') }}</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for row in visits %}
+            <tr>
+                <td>{{ row[0] }}</td>
+                <td><code>{{ row[1] }}</code></td>
+                <td>{{ row[2] }}</td>
+                <td>{{ row[3].replace('T', ' ')[:19] if row[3] else '' }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <p class="hint">{{ t('visits.empty') }}</p>
+    {% endif %}
+</section>
+{% endblock %}

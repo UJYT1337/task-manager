@@ -1,0 +1,38 @@
+{% extends 'base.html' %}
+{% block title %}{{ t('admin.title') }} — {{ t('app_name') }}{% endblock %}
+
+{% block content %}
+<h1>{{ t('admin.title') }}</h1>
+{% include 'admin/_nav.html' %}
+
+<div class="admin-stats">
+    <div class="admin-stat panel">
+        <span class="admin-stat-value">{{ stats.users_total }}</span>
+        <span class="admin-stat-label">{{ t('admin.stats_users') }}</span>
+    </div>
+    <div class="admin-stat panel">
+        <span class="admin-stat-value">{{ stats.users_banned }}</span>
+        <span class="admin-stat-label">{{ t('admin.stats_banned') }}</span>
+    </div>
+    <div class="admin-stat panel">
+        <span class="admin-stat-value">{{ stats.reports_pending }}</span>
+        <span class="admin-stat-label">{{ t('admin.stats_reports') }}</span>
+    </div>
+</div>
+
+{% if recent_reports %}
+<section class="panel">
+    <h2>{{ t('admin.reports') }}</h2>
+    <ul class="admin-report-list">
+        {% for r in recent_reports %}
+        <li id="report-{{ r[0] }}">
+            <strong>{{ r[8] }}</strong>
+            <span class="hint">← {{ r[7] }}</span>
+            <p>{{ r[1] }}</p>
+        </li>
+        {% endfor %}
+    </ul>
+    <a href="{{ url_for('admin_reports', status='pending') }}" class="btn btn-secondary">{{ t('admin.reports') }}</a>
+</section>
+{% endif %}
+{% endblock %}

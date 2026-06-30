@@ -1,0 +1,42 @@
+<div class="dt-picker{% if deadline_value | default('') %} dt-picker--has-value{% endif %}"
+    data-lang="{{ current_lang }}"
+    {% if deadline_force_sheet | default(false) %}data-force-sheet="1"{% endif %}
+    data-placeholder="{{ t('tasks.deadline_none') }}"
+    data-clear="{{ t('dt.clear') }}"
+    data-today="{{ t('dt.today') }}"
+    data-save="{{ t('dt.apply') }}">
+    <input type="hidden" name="deadline" class="dt-picker-value" value="{{ deadline_value | default('') }}">
+    <button type="button" class="dt-picker-trigger" aria-haspopup="dialog">
+        <svg class="dt-picker-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <rect x="3" y="4" width="18" height="18" rx="2"/>
+            <line x1="3" y1="10" x2="21" y2="10"/>
+            <line x1="8" y1="2" x2="8" y2="6"/>
+            <line x1="16" y1="2" x2="16" y2="6"/>
+        </svg>
+        <span class="dt-picker-display">{{ t('tasks.deadline_none') }}</span>
+    </button>
+    <div class="dt-picker-popup hidden" role="dialog" aria-label="{{ t('tasks.deadline') }}">
+        <div class="dt-picker-cal">
+            <div class="dt-picker-cal-head">
+                <button type="button" class="dt-nav dt-nav-prev" aria-label="Prev">‹</button>
+                <span class="dt-month-label"></span>
+                <button type="button" class="dt-nav dt-nav-next" aria-label="Next">›</button>
+            </div>
+            <div class="dt-weekdays"></div>
+            <div class="dt-days"></div>
+            <div class="dt-picker-cal-foot">
+                <button type="button" class="dt-foot-btn dt-clear">{{ t('dt.clear') }}</button>
+                <button type="button" class="dt-foot-btn dt-today">{{ t('dt.today') }}</button>
+            </div>
+        </div>
+        <div class="dt-picker-time">
+            <span class="dt-time-title">{{ t('tasks.deadline_time') }}</span>
+            <div class="dt-time-columns">
+                <ul class="dt-time-list dt-hours"></ul>
+                <span class="dt-time-sep">:</span>
+                <ul class="dt-time-list dt-minutes"></ul>
+            </div>
+            <button type="button" class="btn btn-primary dt-apply">{{ t('dt.apply') }}</button>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,167 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ t('admin.users') }} — {{ t('admin.title') }}{% endblock %}
+
+
+
+{% block content %}
+
+<h1>{{ t('admin.users') }}</h1>
+
+{% include 'admin/_nav.html' %}
+
+
+
+<section class="panel panel-wide admin-users-panel">
+
+    <div class="admin-table-wrap">
+
+        <table class="admin-table">
+
+            <thead>
+
+                <tr>
+
+                    <th>{{ t('admin.col_login') }}</th>
+
+                    <th>{{ t('admin.col_email') }}</th>
+
+                    <th>{{ t('admin.col_role') }}</th>
+
+                    <th>{{ t('admin.col_status') }}</th>
+
+                    <th>{{ t('admin.col_reports') }}</th>
+
+                    <th>{{ t('admin.col_actions') }}</th>
+
+                </tr>
+
+            </thead>
+
+            <tbody>
+
+                {% for u in users %}
+
+                <tr>
+
+                    <td>{{ u[1] }}</td>
+
+                    <td>{{ u[2] or '—' }}</td>
+
+                    <td>
+
+                        {% if u[3] == 'admin' %}
+
+                        <span class="role-tag">{{ t('admin.role_admin') }}</span>
+
+                        {% else %}
+
+                        <span class="role-tag">{{ t('admin.role_user') }}</span>
+
+                        {% endif %}
+
+                    </td>
+
+                    <td>
+
+                        {% if u[4] %}
+
+                        <span class="admin-status admin-status--bad">{{ t('admin.banned') }}</span>
+
+                        {% else %}
+
+                        <span class="admin-status admin-status--ok">{{ t('admin.active') }}</span>
+
+                        {% endif %}
+
+                    </td>
+
+                    <td>{{ u[5] }}</td>
+
+                    <td class="admin-actions">
+
+                        {% if u[0] != session.user_id %}
+
+                        <div class="member-menu-wrap">
+
+                            <button type="button" class="member-menu-btn" aria-label="{{ t('group.member_actions') }}" aria-haspopup="true">⋯</button>
+
+                            <div class="member-menu member-menu--align-right" role="menu" hidden>
+
+                                <form method="POST" class="member-menu-form">
+
+                                    {% include '_csrf_field.html' %}
+
+                                    <input type="hidden" name="user_id" value="{{ u[0] }}">
+
+                                    {% if u[3] == 'admin' %}
+
+                                    <input type="hidden" name="action" value="make_user">
+
+                                    <button type="submit" class="member-menu-item" role="menuitem">{{ t('admin.make_user') }}</button>
+
+                                    {% else %}
+
+                                    <input type="hidden" name="action" value="make_admin">
+
+                                    <button type="submit" class="member-menu-item" role="menuitem">{{ t('admin.make_admin') }}</button>
+
+                                    {% endif %}
+
+                                </form>
+
+                                <form method="POST" class="member-menu-form">
+
+                                    {% include '_csrf_field.html' %}
+
+                                    <input type="hidden" name="user_id" value="{{ u[0] }}">
+
+                                    {% if u[4] %}
+
+                                    <input type="hidden" name="action" value="unban">
+
+                                    <button type="submit" class="member-menu-item" role="menuitem">{{ t('admin.unban') }}</button>
+
+                                    {% else %}
+
+                                    <input type="hidden" name="action" value="ban">
+
+                                    <button type="submit" class="member-menu-item member-menu-item--danger" role="menuitem"
+
+                                        data-confirm="{{ t('admin.ban') }} {{ u[1] }}?" data-confirm-danger>{{ t('admin.ban') }}</button>
+
+                                    {% endif %}
+
+                                </form>
+
+                            </div>
+
+                        </div>
+
+                        {% endif %}
+
+                    </td>
+
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</section>
+
+{% endblock %}
+
+
+
+{% block page_scripts %}
+
+<script src="{{ url_for('static', filename='js/group_page.js') }}" defer></script>
+
+{% endblock %}
+
+

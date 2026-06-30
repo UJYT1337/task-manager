@@ -1,0 +1,9 @@
+<script>
+(function () {
+    var t = localStorage.getItem('theme') || '{{ theme | default("dark") }}';
+    if (t !== 'light' && t !== 'dark') t = 'dark';
+    document.documentElement.setAttribute('data-theme', t);
+})();
+</script>
+<link rel="stylesheet" href="{{ url_for('static', filename='themes.css') }}">
+{% include '_appearance_vars.html' %}

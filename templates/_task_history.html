@@ -1,0 +1,14 @@
+{% if history is defined and history %}
+<section class="panel task-history-panel">
+    <h2>{{ t('history.title') }}</h2>
+    {% if history %}
+    <ul class="task-history-list">
+        {% for line in history %}
+        <li class="task-history-item">{{ line }}</li>
+        {% endfor %}
+    </ul>
+    {% else %}
+    <p class="hint">{{ t('history.empty_list') }}</p>
+    {% endif %}
+</section>
+{% endif %}
